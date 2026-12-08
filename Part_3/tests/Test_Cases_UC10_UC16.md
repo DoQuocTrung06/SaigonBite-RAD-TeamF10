@@ -1,28 +1,23 @@
-# BẢNG KẾ HOẠCH & KỊCH BẢN KIỂM THỬ (TEST CASES) CHO UC10 & UC16
-**Học phần:** Phân tích và Thiết kế Yêu cầu (RAD Sem01_2627)  
-**Nhóm:** Team F10 — SaigonBite Platform  
-**Tác giả:** Nguyễn Quang Tựu (MSSV: `524H0136`) — Logistics & Reporting Lead  
+# POST-CONDITION TEST CASES FOR UC10 & UC16 (SECTION 5.1)
+**Course:** Requirements Analysis and Design (RAD Sem01_2627)  
+**Team:** Team F10 — SaigonBite Platform  
+**Author:** Nguyễn Quang Tựu (`524H0136`) — Logistics & Reporting Lead  
+**Test Runner:** `dotnet run --project Part_3/src/SaigonBite.csproj`
 
 ---
 
-## 1. Nguyên Tắc Thiết Kế Test Cases
-
-Các Test Cases dưới đây được **sinh trực tiếp từ các Post-conditions** trong bản đặc tả Use Case (Section 2.2):
-- **UC10 (Deliver an order):**
-  - Post-condition thành công: Trạng thái Order đổi thành `Delivered`, `delivered_at` được ghi nhận, số tiền COD đã thu được lưu vào CSDL, tài xế được cộng tiền công vào ví.
-  - Post-condition ngoại lệ: Trạng thái Order đổi thành `Delivery_Failed`, ghi nhận `failure_reason`, tạo mã hoàn kiện hàng về Hub.
-- **UC16 (Produce management reports):**
-  - Post-condition: Bản ghi `ManagementReport` được tạo, tính đúng tổng doanh thu, tỷ lệ giao hàng đạt SLA và danh sách phân rã theo thương hiệu.
+## 1. Test Case Derivation Principles
+All test cases below are derived directly from the **Post-conditions** and **Exception Conditions** in Section 2.2:
+- **UC10 (Deliver an order):** Order transitions to `Delivered`, proof of delivery and COD reconciliation are recorded, and immutable audit entries (`SCAN_PICKUP_SUCCESS`, `DELIVERY_SUCCESS_COD_RECONCILED`) are persisted; on 10-minute wait timeout, order transitions to `Delivery_Failed` with mandatory `failure_reason`.
+- **UC16 (Produce management reports):** `ManagementReport` record (`REP_H01_*`) is compiled and persisted with accurate `TotalOrders` and `TotalRevenue` for the selected hub and date window.
 
 ---
 
-## 2. Bảng Ma Trận Test Cases Chi Tiết
+## 2. Detailed Test Cases Matrix
 
-| Test Case ID | Use Case & Kịch bản | Post-condition đối chiếu | Dữ liệu đầu vào (Test Input) | Kết quả mong đợi (Expected Output) | Kết quả thực tế (Actual Result) | Đánh giá |
-| :---: | :--- | :--- | :--- | :--- | :--- | :---: |
-| **TC_UC10_01** | **UC10 (Normal Flow):** Giao hàng thành công & Thu đủ tiền mặt COD | Order đổi sang `Delivered`, lưu COD, cộng ví Shipper | - `taskId`: "TASK_01"<br>- `orderId`: "ORD_1001"<br>- `qrToken`: "QR_SGB_ORD1001_VALID"<br>- `amountPaid`: 127,500 VND | - Order status = `Delivered`<br>- Task status = `Delivered`<br>- `cod_collected_vnd` = 127,500<br>- Shipper wallet: 150k -> 170k | Khớp 100% với CSDL và thông báo trên giao diện | **PASS** |
-| **TC_UC10_02** | **UC10 (Exception Flow):** Khách không nhận sau đếm ngược 10 phút | Order đổi sang `Delivery_Failed`, ghi nhận lý do hủy | - `taskId`: "TASK_02"<br>- `orderId`: "ORD_1002"<br>- Gọi khách 3 cuộc không nghe<br>- Hết 10 phút timer | - Order status = `Delivery_Failed`<br>- Task status = `Failed_Returned`<br>- `cancellation_reason` = "Customer unreachable after 10m phone calls"<br>- Kiện hàng tạo mã hoàn Hub | Khớp 100% với CSDL và quy trình hoàn hàng | **PASS** |
-| **TC_UC10_03** | **UC10 (Exception Flow):** Quét mã QR kiện hàng bị sai mã | Hệ thống từ chối nhận hàng, giữ nguyên trạng thái `Assigned` | - `taskId`: "TASK_01"<br>- `qrToken`: "QR_INVALID_TOKEN_999" | - Báo lỗi "QR code token mismatch!"<br>- Task status vẫn là `Assigned`<br>- Không cho phép xuất phát | Hệ thống từ chối và hiển thị thông báo lỗi chính xác | **PASS** |
-| **TC_UC10_04** | **UC10 (Exception Flow):** Thu tiền COD không đủ số lượng | Hệ thống chặn hoàn tất đơn hàng, yêu cầu thu đủ tiền | - `taskId`: "TASK_01"<br>- `amountPaid`: 100,000 VND (thiếu 27,500 VND) | - Báo lỗi "COD amount insufficient!"<br>- Không đổi trạng thái `Delivered`<br>- Không cộng tiền ví tài xế | Hệ thống chặn không cho bấm hoàn tất | **PASS** |
-| **TC_UC16_01** | **UC16 (Normal Flow):** Xuất báo cáo doanh thu theo thương hiệu | Tính đúng tổng doanh thu và danh sách doanh thu từng Brand | - `managerId`: "MGR_TUU_01"<br>- `dateFrom`: "2026-11-26"<br>- `dateTo`: "2026-11-26" | - `total_revenue` = 370,000 VND<br>- `total_orders` = 2<br>- Danh sách: Phuc Long (250k), Com Tam (120k) | Báo cáo hiển thị chính xác từng dòng doanh thu | **PASS** |
-| **TC_UC16_02** | **UC16 (Normal Flow):** Xuất thống kê tỷ lệ tuân thủ SLA của Shipper | Tính đúng tỷ lệ đơn giao thành công / tổng số đơn được giao | - `managerId`: "MGR_TUU_01"<br>- Khoảng thời gian: ngày hôm nay | - `total_assigned` = 2<br>- `delivered_count` = 1<br>- `failed_count` = 1<br>- `sla_compliance_rate` = 50.0% | Tính đúng 50.0% tỷ lệ SLA | **PASS** |
+| Test ID | Use Case & Traceability | Test Scenario & Input Data | Expected Result | Actual Result (`dotnet run`) | Status |
+| :---: | :--- | :--- | :--- | :--- | :---: |
+| **`TC_UC10_01`** | **UC10** — Post-conditions 1–3 (Normal Flow) | Shipper `SHP-01` scans pickup QR (`QR-ORD-001`) for `ORD-001` (`157,000 VND`), delivers to `45 Le Loi, D1`, uploads `pod_ord001.jpg`, and confirms delivery. | `DeliveryTask` `DT-001` completed; `Order #ORD-001` transitions to `Delivered`; COD reconciled and audit logs recorded. | `[AUDIT LOG] ... SCAN_PICKUP_SUCCESS` & `DELIVERY_SUCCESS_COD_RECONCILED`; `ORD-001` transitioned to `Delivered`. | **PASS** |
+| **`TC_UC10_02`** | **UC10** — Exception (10-Min Wait Timeout) | Shipper waits 10 minutes at delivery location with unreachable customer and submits `RecordDeliveryFailure(orderId, reason, photoUrl)`. | `DeliveryTask` marked `Failed`; `Order` transitions to `Delivery_Failed` with mandatory failure reason and audit log `DELIVERY_FAILED_10MIN_TIMEOUT`. | Verified via `DeliveryController.RecordDeliveryFailure(...)` (`Delivery_Failed` + audit log). | **PASS** |
+| **`TC_UC16_01`** | **UC16** — Post-conditions 1–2 (Normal Flow) | Hub Manager generates KPI management report for Hub `H01` over a 7-day window (`ReportController.GenerateReport("H01", start, end)`). | `ManagementReport` `REP_H01_*` persisted with `TotalOrders = 1` and `GrossRevenue = 157,000 VND`; audit log `GENERATE_MANAGEMENT_REPORT` recorded. | `[UI] Dashboard: ReportId=REP_H01_... | Hub=H01 | TotalOrders=1 | GrossRevenue=157,000 VND`. | **PASS** |
+| **`TC_UC16_02`** | **UC16** — Post-condition 2 (PDF Export) | Hub Manager invokes `ReportController.ExportToPDF(reportId)` on compiled report `REP_H01_*`. | Returns `/exports/reports/REP_H01_*.pdf` and logs `EXPORT_REPORT_PDF` in `audit_logs`. | Export path `/exports/reports/REP_H01_*.pdf` verified via `ReportController.ExportToPDF(...)`. | **PASS** |
