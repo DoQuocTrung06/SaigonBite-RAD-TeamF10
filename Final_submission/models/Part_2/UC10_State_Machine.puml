@@ -1,0 +1,32 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam roundCorner 0
+skinparam dpi 160
+skinparam linetype ortho
+right header 524H0136
+
+[*] --> ReadyForPickup : kitchenReady
+ReadyForPickup --> Assigned : assignShipper
+Assigned --> OutForDelivery : scanHubPickupQR
+OutForDelivery --> ArrivedAtCustomer : arriveAtAddress
+
+state DeliveryChoice <<choice>>
+
+ArrivedAtCustomer --> DeliveryChoice
+
+DeliveryChoice --> Delivered : [Handover & COD Paid]\nconfirmHandover
+DeliveryChoice --> FailedDelivery : [Unreachable > 10m]\ntimeoutCountdown
+
+FailedDelivery --> ReturningToHub : initiateReturnTrip
+
+state " " as endSuccess <<end>>
+state " " as endReturned <<end>>
+
+Delivered --> endSuccess
+ReturningToHub --> endReturned : packageReturned
+
+@enduml
