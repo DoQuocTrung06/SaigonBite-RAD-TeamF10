@@ -1,4 +1,4 @@
-﻿================================================================================
+================================================================================
  SAIGONBITE CLOUD KITCHEN OFDH - PART 3 INTEGRATED 6-UC LIVE DEMO & TEST RUNNER
 ================================================================================
 
@@ -23,7 +23,7 @@ TC_UC14_03 (Reject incompatible preparation station): PASS
 TC_UC14_04 (Discontinue MenuItem -> state Discontinued): PASS
 
 --- [2] UC15: Manage vouchers (Author: 524H0132) ---
-[AUDIT LOG] 2026-11-28T09:21:38 | Entity: SBWELCOME10 | Actor: Administrator | Action: CREATE_VOUCHER
+[AUDIT LOG] 2026-12-08T13:17:37 | Entity: SBWELCOME10 | Actor: Administrator | Action: CREATE_VOUCHER
 [VoucherConsoleUI] Voucher 'SBWELCOME10' persisted in Active status.
 TC_UC15_01 (Create promotional voucher SBWELCOME10 -> state Active): PASS
 
@@ -31,9 +31,10 @@ TC_UC15_01 (Create promotional voucher SBWELCOME10 -> state Active): PASS
 [CheckoutWindow] Checkout initialized at SaigonBite Hub District 1 (H01): 3 items, Subtotal = 165.000 VND.
 [CheckoutWindow] Distance = 3,2 km | Delivery Fee = 25.000 VND | Quiet-Kitchen 10% = 16.500 VND | Payable = 173.500 VND.
 [CheckoutWindow] Voucher 'SBWELCOME10' applied -> Voucher Discount = 16.500 VND, Total Discount = 33.000 VND, Updated Total = 157.000 VND.
-[CheckoutWindow] Online payment authorized -> AuthCode = AUTH-20261128-1656.
+[CheckoutWindow] Online payment authorized -> AuthCode = AUTH-20261208-7219.
 [CheckoutWindow] RECEIPT | Order #ORD-001 | State: Placed | Subtotal=165.000 VND, DeliveryFee=25.000 VND, Discount=33.000 VND, FinalTotal=157.000 VND, Payment=Paid, Tickets=3 | ETA: 25 mins
-TC_UC3_01 (Multi-brand order created in state Placed with fee, discounts & 3 station tickets): PASS
+[Actual Post-Conditions] OrderStatus=Placed, Subtotal=165.000, Fee=25.000, Discount=33.000, FinalTotal=157.000, PaymentStatus=Paid, Voucher.UsedCount=1, Tickets=3 [Wok, Fryer, Beverage], ETA=25 mins
+TC_UC3_01 (Multi-brand order created in state Placed with fee, discounts, redeemed voucher & 3 station tickets): PASS
 [Expected Exception Caught] 1.1a Cross-hub basket conflict: All basket items must belong to a single cloud kitchen hub.
 TC_UC3_02 (Reject cross-hub basket conflict 1.1a): PASS
 [CheckoutWindow] Checkout initialized at SaigonBite Hub District 1 (H01): 3 items, Subtotal = 165.000 VND.
@@ -41,23 +42,24 @@ TC_UC3_02 (Reject cross-hub basket conflict 1.1a): PASS
 TC_UC3_03 (Reject delivery address exceeding 7.0 km radius 2.1a): PASS
 [CheckoutWindow] Checkout initialized at SaigonBite Hub District 1 (H01): 3 items, Subtotal = 165.000 VND.
 [CheckoutWindow] Distance = 1,5 km | Delivery Fee = 15.000 VND | Quiet-Kitchen 10% = 16.500 VND | Payable = 163.500 VND.
-[CheckoutWindow] Voucher 'EXPIRED_CODE_999' applied -> Voucher Discount = 0 VND, Total Discount = 16.500 VND, Updated Total = 163.500 VND.
+[CheckoutWindow] Voucher 'SBEXPIRED25' applied -> Voucher Discount = 0 VND, Total Discount = 16.500 VND, Updated Total = 163.500 VND.
 [CheckoutWindow] RECEIPT | Order #ORD-002 | State: Placed | Subtotal=165.000 VND, DeliveryFee=15.000 VND, Discount=16.500 VND, FinalTotal=163.500 VND, Payment=Unpaid, Tickets=3 | ETA: 25 mins
-TC_UC3_04 (Invalid voucher retains pre-voucher total & COD recorded as Unpaid): PASS
+[Actual Post-Conditions] ExpiredVoucher=SBEXPIRED25 (VoucherDiscount=0), RetainedTotal=163.500, OrderStatus=Placed, PaymentStatus=Unpaid, ETA=25 mins
+TC_UC3_04 (Expired voucher SBEXPIRED25 retains pre-voucher total & COD recorded as Unpaid): PASS
 
 --- [4] UC7: Confirm or reject an incoming order (Author: 524H0132) ---
-[AUDIT LOG] 2026-11-28T09:21:39 | Entity: ORD-001 | Actor: KitchenStaff | Action: ORDER_CONFIRMED_AND_LOCKED
+[AUDIT LOG] 2026-12-08T13:17:37 | Entity: ORD-001 | Actor: KitchenStaff | Action: ORDER_CONFIRMED_AND_LOCKED
 [KDSConsoleUI] Order 'ORD-001' CONFIRMED. Address & items locked: True.
 TC_UC7_01 (Confirm order within 120s SLA & lock delivery address): PASS
 
 --- [5] UC10: Deliver an order (Author: 524H0136) ---
-[AUDIT LOG] 2026-11-28T09:21:39 | Entity: ORD-001 | Actor: Shipper | Action: SCAN_PICKUP_SUCCESS
-[AUDIT LOG] 2026-11-28T09:21:39 | Entity: ORD-001 | Actor: Shipper | Action: DELIVERY_SUCCESS_COD_RECONCILED
+[AUDIT LOG] 2026-12-08T13:17:37 | Entity: ORD-001 | Actor: Shipper | Action: SCAN_PICKUP_SUCCESS
+[AUDIT LOG] 2026-12-08T13:17:37 | Entity: ORD-001 | Actor: Shipper | Action: DELIVERY_SUCCESS_COD_RECONCILED
 TC_UC10_01 (Scan QR pickup, settle VND COD & mark order Delivered): PASS
 
 --- [6] UC16: Produce management reports (Author: 524H0136) ---
-[AUDIT LOG] 2026-11-28T09:21:39 | Entity: REP_H01_20261128092139 | Actor: HubManager | Action: GENERATE_MANAGEMENT_REPORT
-[UI] Dashboard: ReportId=REP_H01_20261128092139 | Hub=H01 | TotalOrders=1 | GrossRevenue=157.000 VND
+[AUDIT LOG] 2026-12-08T13:17:37 | Entity: REP_H01_20261208131737 | Actor: HubManager | Action: GENERATE_MANAGEMENT_REPORT
+[UI] Dashboard: ReportId=REP_H01_20261208131737 | Hub=H01 | TotalOrders=1 | GrossRevenue=157.000 VND
 TC_UC16_01 (Compile hub KPI management report): PASS
 
 ================================================================================

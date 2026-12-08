@@ -139,6 +139,8 @@ namespace SaigonBite
             string createdOrderId = checkoutWindow.submitOrder("Online Payment");
 
             var placedOrder = OrderDA.Instance.FindById(createdOrderId);
+            var redeemedVoucher = VoucherDA.Instance.readVoucher("SBWELCOME10");
+            string stationList = placedOrder != null ? string.Join(", ", placedOrder.Tickets.Select(t => t.StationType)) : string.Empty;
             bool tc3_01 = placedOrder != null
                 && placedOrder.OrderStatus == "Placed"
                 && placedOrder.Subtotal == 165000m
@@ -146,8 +148,11 @@ namespace SaigonBite
                 && placedOrder.DiscountAmount == 33000m
                 && placedOrder.FinalTotal == 157000m
                 && placedOrder.OrderPayment?.PaymentStatus == "Paid"
-                && placedOrder.Tickets.Count == 3;
-            Console.WriteLine($"TC_UC3_01 (Multi-brand order created in state Placed with fee, discounts & 3 station tickets): {(tc3_01 ? "PASS" : "FAIL")}");
+                && redeemedVoucher?.UsedCount == 1
+                && placedOrder.Tickets.Count == 3
+                && stationList == "Wok, Fryer, Beverage";
+            Console.WriteLine($"[Actual Post-Conditions] OrderStatus={placedOrder?.OrderStatus}, Subtotal={placedOrder?.Subtotal:N0}, Fee={placedOrder?.DeliveryFee:N0}, Discount={placedOrder?.DiscountAmount:N0}, FinalTotal={placedOrder?.FinalTotal:N0}, PaymentStatus={placedOrder?.OrderPayment?.PaymentStatus}, Voucher.UsedCount={redeemedVoucher?.UsedCount}, Tickets={placedOrder?.Tickets.Count} [{stationList}], ETA=25 mins");
+            Console.WriteLine($"TC_UC3_01 (Multi-brand order created in state Placed with fee, discounts, redeemed voucher & 3 station tickets): {(tc3_01 ? "PASS" : "FAIL")}");
 
             // TC_UC3_02: Exception 1.1a - Cross-hub basket conflict rejected
             bool tc3_02 = false;
@@ -181,19 +186,33 @@ namespace SaigonBite
             }
             Console.WriteLine($"TC_UC3_03 (Reject delivery address exceeding 7.0 km radius 2.1a): {(tc3_03 ? "PASS" : "FAIL")}");
 
-            // TC_UC3_04: Exception 3.1a - Invalid/expired voucher retains pre-voucher total without blocking checkout
+            // TC_UC3_04: Exception 3.1a - Expired voucher SBEXPIRED25 retains pre-voucher total without blocking checkout
+            VoucherDA.Instance.SeedVoucher(new Voucher
+            {
+                VoucherCode = "SBEXPIRED25",
+                DiscountPercent = 25m,
+                MaxDiscountAmount = 100000m,
+                MinOrderAmount = 50000m,
+                StartDate = DateTime.UtcNow.AddDays(-30),
+                EndDate = DateTime.UtcNow.AddDays(-2),
+                UsageQuota = 100,
+                UsedCount = 0,
+                Status = "Active"
+            });
             checkoutWindow.requestCheckout(multiBrandBasket);
             checkoutWindow.enterDeliveryAddress("Rex Hotel, 141 Nguyen Hue, District 1, HCMC"); // 1.5 km -> Fee = 15,000 VND; Quiet 10% = 16,500 VND -> 163,500 VND
             decimal beforeVoucher = orderHandler.CurrentOrder.FinalTotal;
-            checkoutWindow.applyVoucher("EXPIRED_CODE_999");
+            checkoutWindow.applyVoucher("SBEXPIRED25");
             decimal afterInvalidVoucher = orderHandler.CurrentOrder.FinalTotal;
             string codOrderId = checkoutWindow.submitOrder("Cash on Delivery");
             var codOrder = OrderDA.Instance.FindById(codOrderId);
             bool tc3_04 = beforeVoucher == afterInvalidVoucher
                 && codOrder != null
+                && codOrder.VoucherDiscountAmount == 0m
                 && codOrder.OrderStatus == "Placed"
                 && codOrder.OrderPayment?.PaymentStatus == "Unpaid";
-            Console.WriteLine($"TC_UC3_04 (Invalid voucher retains pre-voucher total & COD recorded as Unpaid): {(tc3_04 ? "PASS" : "FAIL")}");
+            Console.WriteLine($"[Actual Post-Conditions] ExpiredVoucher=SBEXPIRED25 (VoucherDiscount={codOrder?.VoucherDiscountAmount:N0}), RetainedTotal={codOrder?.FinalTotal:N0}, OrderStatus={codOrder?.OrderStatus}, PaymentStatus={codOrder?.OrderPayment?.PaymentStatus}, ETA=25 mins");
+            Console.WriteLine($"TC_UC3_04 (Expired voucher SBEXPIRED25 retains pre-voucher total & COD recorded as Unpaid): {(tc3_04 ? "PASS" : "FAIL")}");
 
             // =========================================================================
             // 4. UC7: Confirm or reject an incoming order (Author: 524H0132 - Do Quoc Trung)
