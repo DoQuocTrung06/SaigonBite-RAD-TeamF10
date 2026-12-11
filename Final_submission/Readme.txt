@@ -17,6 +17,7 @@ Stage: Final Submission (Sprint 3 - Complete Report & Project Video)
 3. UI Prototypes (Section 4.3.3):
    - Local Prototype Files: Part_3/ui_prototype/
    - SSD-to-UI Traceability Matrix: Part_3/ui_prototype/SSD_to_UI_Mapping.md
+   - Figma UI Prototype (524H0031 - UC3 & UC14): https://www.figma.com/design/tSMNqoVQBzp9l1Mls4VjBU/524H0031---Ngo-Tan-Thanh?node-id=0-1&t=XsvdpcrAQRk73tK9-1
 
 4. Team Members & Best Use Cases Presented in Final Video:
    - Do Quoc Trung (524H0132): UC7 (Confirm or reject an incoming order) [also owns UC15]
