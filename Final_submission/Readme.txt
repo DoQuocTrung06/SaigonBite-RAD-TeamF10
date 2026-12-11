@@ -5,12 +5,12 @@ Stage: Final Submission (Sprint 3 - Complete Report & Project Video)
 1. GitHub Repository & Tagged Release:
    - Repository: https://github.com/DoQuocTrung06/SaigonBite-RAD-TeamF10
    - Part 3 Release Tag: https://github.com/DoQuocTrung06/SaigonBite-RAD-TeamF10/releases/tag/v1.0-part3
-   - Final Release Tag: https://github.com/DoQuocTrung06/SaigonBite-RAD-TeamF10/releases/tag/v1.0-final (to be tagged on final push)
+   - Final Release Tag: https://github.com/DoQuocTrung06/SaigonBite-RAD-TeamF10/releases/tag/v1.0-final
 
 2. Project Video & Google Drive Folder:
    - Shared Submission Folder: https://drive.google.com/drive/folders/1a2oVzqHgF34Ft_4Vk912jJcqpaxsmY7Y
    - Final Submission Folder: https://drive.google.com/drive/folders/1Fs-oiYIBJCGnUfce_EVG4U06Jr9nhf-v
-   - Final Video (TeamF10_Project_for_SaigonBite.mp4): [To be updated after merging 3 member segments]
+   - Final Video (TeamF10_Project_for_SaigonBite.mp4): https://drive.google.com/file/d/1iWPL1Om62rHhxnTpJAHIxeeveeI9fhFs/view?usp=sharing
 
 3. UI Prototypes (Section 4.3.3):
    - Local Prototype Files: Part_3/ui_prototype/
