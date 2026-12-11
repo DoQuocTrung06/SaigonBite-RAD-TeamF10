@@ -12,6 +12,8 @@ Stage: Final Submission (Sprint 3 - Complete Report & Project Video)
    - Final Submission Folder: https://drive.google.com/drive/folders/1Fs-oiYIBJCGnUfce_EVG4U06Jr9nhf-v
    - Final Video (TeamF10_Project_for_SaigonBite.mp4): https://drive.google.com/file/d/1iWPL1Om62rHhxnTpJAHIxeeveeI9fhFs/view?usp=sharing
 
+   - Video Transcript: TeamF10_Video_Transcript_for_SaigonBite.docx
+
 3. UI Prototypes (Section 4.3.3):
    - Local Prototype Files: Part_3/ui_prototype/
    - SSD-to-UI Traceability Matrix: Part_3/ui_prototype/SSD_to_UI_Mapping.md
